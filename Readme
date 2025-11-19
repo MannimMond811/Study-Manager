@@ -1,0 +1,583 @@
+# Study Manager - Student Time Management App
+
+[![Android](https://img.shields.io/badge/Platform-Android-green.svg)](https://developer.android.com/)
+[![Kotlin](https://img.shields.io/badge/Language-Kotlin-blue.svg)](https://kotlinlang.org/)
+[![Jetpack Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4.svg)](https://developer.android.com/jetpack/compose)
+[![Material Design 3](https://img.shields.io/badge/Design-Material%203-757575.svg)](https://m3.material.io/)
+
+A comprehensive Android application built with modern technologies to help students manage their academic life effectively. Track tasks, organize courses, monitor study time, and stay motivated with daily quotes.
+
+## 📱 Features
+
+### 🏠 Dashboard
+- **Motivational Quotes**: Daily inspiration fetched from external API
+- **Study Statistics**: Overview of total study time and active courses
+- **Upcoming Tasks**: Quick view of pending assignments and deadlines
+- **Quick Actions**: Easy navigation to key features
+
+### ✅ Task Management
+- Create, read, update, and delete tasks
+- Priority levels (High, Medium, Low) with visual indicators
+- Associate tasks with specific courses
+- Due date tracking with formatted display
+- Mark tasks as complete with visual feedback
+- Color-coded by course for easy identification
+
+### 📚 Course Management
+- Add and organize courses
+- 10 beautiful color options for visual distinction
+- Track course code, professor, and credits
+- Delete courses when no longer needed
+- Clean, card-based interface
+
+### ⏱️ Study Timer
+- Built-in Pomodoro timer (25 minutes)
+- Select course before starting study session
+- Play, pause, and reset functionality
+- Automatic session saving to database
+- Track study time per course
+- Visual countdown display
+
+### 🧭 Navigation
+- Bottom navigation bar with 4 main sections
+- Smooth transitions between screens
+- State preservation across navigation
+- Material Design navigation patterns
+
+## 🏗️ Technical Architecture
+
+### MVVM Pattern
+```
+┌─────────────────────────────────────────────┐
+│           Presentation Layer (UI)           │
+│  Jetpack Compose • Material Design 3        │
+└─────────────────┬───────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────┐
+│            ViewModel Layer                  │
+│  State Management • Business Logic          │
+└─────────────────┬───────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────┐
+│          Repository Layer                   │
+│  Data Abstraction • Single Source of Truth  │
+└─────────────┬──────────────┬────────────────┘
+              │              │
+    ┌─────────▼──────┐  ┌───▼──────────┐
+    │  Room Database │  │ Retrofit API │
+    │  Local Storage │  │ Network Call │
+    └────────────────┘  └──────────────┘
+```
+
+### Technology Stack
+
+#### Core Technologies
+- **Language**: Kotlin 1.9.20
+- **UI Framework**: Jetpack Compose (BOM 2024.01.00)
+- **Minimum SDK**: 26 (Android 8.0 Oreo)
+- **Target SDK**: 34 (Android 14)
+
+#### Architecture Components
+- **Architecture Pattern**: MVVM (Model-View-ViewModel)
+- **Dependency Injection**: Hilt 2.48
+- **Navigation**: Jetpack Navigation Compose 2.7.6
+- **Lifecycle**: ViewModel + StateFlow
+
+#### Data Layer
+- **Local Database**: Room 2.6.1
+  - 4 entities: Task, Course, StudySession, Quote
+  - Type converters for Date and Priority enum
+  - Flow-based reactive queries
+- **Network**: Retrofit 2.9.0 + OkHttp 4.12.0
+  - RESTful API integration
+  - Gson converter
+  - Logging interceptor for debugging
+
+#### UI/UX
+- **Design System**: Material Design 3
+- **Theme**: Light/Dark mode support
+- **Icons**: Material Icons Extended
+- **Components**: Cards, Buttons, TextFields, Dialogs, FABs
+
+## 📁 Project Structure
+
+```
+app/src/main/java/com/example/studymanager/
+│
+├── data/                           # Data Layer
+│   ├── local/
+│   │   ├── entity/                # Room Entities
+│   │   │   ├── Task.kt           # Task model with Priority enum
+│   │   │   ├── Course.kt         # Course model
+│   │   │   ├── StudySession.kt   # Study session model
+│   │   │   └── Quote.kt          # Motivational quote model
+│   │   │
+│   │   ├── dao/                  # Data Access Objects
+│   │   │   ├── TaskDao.kt        # CRUD operations for tasks
+│   │   │   ├── CourseDao.kt      # CRUD operations for courses
+│   │   │   ├── StudySessionDao.kt# Study session operations
+│   │   │   └── QuoteDao.kt       # Quote operations
+│   │   │
+│   │   ├── database/
+│   │   │   └── AppDatabase.kt    # Room database configuration
+│   │   │
+│   │   └── Converters.kt         # Type converters for Room
+│   │
+│   ├── remote/                    # Network Layer
+│   │   ├── api/
+│   │   │   └── QuoteApiService.kt# Retrofit API service
+│   │   └── model/
+│   │       └── QuoteResponse.kt  # API response model
+│   │
+│   └── repository/                # Repository Pattern
+│       ├── TaskRepository.kt     # Task data operations
+│       ├── CourseRepository.kt   # Course data operations
+│       ├── StudySessionRepository.kt
+│       └── QuoteRepository.kt    # Quote data + network
+│
+├── di/                            # Dependency Injection
+│   └── AppModule.kt              # Hilt modules
+│
+├── ui/                            # Presentation Layer
+│   ├── screens/                  # Feature Screens
+│   │   ├── dashboard/
+│   │   │   └── DashboardScreen.kt
+│   │   ├── tasks/
+│   │   │   └── TasksScreen.kt
+│   │   ├── courses/
+│   │   │   └── CoursesScreen.kt
+│   │   └── timer/
+│   │       └── TimerScreen.kt
+│   │
+│   ├── components/               # Reusable UI Components
+│   │   ├── BottomNavBar.kt      # Navigation bar
+│   │   ├── TaskCard.kt          # Task display card
+│   │   └── CourseCard.kt        # Course display card
+│   │
+│   ├── navigation/               # Navigation Setup
+│   │   ├── Screen.kt            # Screen routes
+│   │   └── NavGraph.kt          # Navigation graph
+│   │
+│   └── theme/                    # Material Theme
+│       ├── Color.kt             # Color palette
+│       ├── Type.kt              # Typography
+│       └── Theme.kt             # Theme configuration
+│
+├── viewmodel/                     # ViewModels
+│   ├── TaskViewModel.kt          # Task state management
+│   ├── CourseViewModel.kt        # Course state management
+│   ├── StudySessionViewModel.kt  # Timer state management
+│   └── DashboardViewModel.kt     # Dashboard state
+│
+├── MainActivity.kt                # Single activity
+└── StudyManagerApplication.kt     # Application class
+```
+
+## 🛠️ Setup Instructions
+
+### Prerequisites
+- Android Studio Hedgehog (2023.1.1) or later
+- JDK 17 or higher
+- Android SDK with API level 34
+- Gradle 8.2 or higher
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/yourusername/studymanager.git
+   cd studymanager
+   ```
+
+2. **Open in Android Studio**
+   - Launch Android Studio
+   - Select "Open an Existing Project"
+   - Navigate to the cloned directory
+
+3. **Sync Gradle**
+   - Android Studio will automatically prompt to sync
+   - Or click "Sync Project with Gradle Files" in the toolbar
+
+4. **Run the app**
+   - Connect an Android device or start an emulator
+   - Click the "Run" button (▶️) or press Shift + F10
+   - Select your target device
+
+### Build Variants
+```bash
+# Debug build
+./gradlew assembleDebug
+
+# Release build (requires signing config)
+./gradlew assembleRelease
+```
+
+## 🗄️ Database Schema
+
+### Tables
+
+#### 1. **tasks**
+```kotlin
+@Entity(tableName = "tasks")
+data class Task(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val title: String,
+    val description: String = "",
+    val courseId: Int,              // Foreign key to courses
+    val dueDate: Date,
+    val priority: Priority,          // Enum: LOW, MEDIUM, HIGH
+    val isCompleted: Boolean = false,
+    val createdAt: Date = Date()
+)
+```
+
+#### 2. **courses**
+```kotlin
+@Entity(tableName = "courses")
+data class Course(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val name: String,
+    val code: String,
+    val professor: String = "",
+    val credits: Int = 3,
+    val color: String = "#6200EE"    // Hex color code
+)
+```
+
+#### 3. **study_sessions**
+```kotlin
+@Entity(tableName = "study_sessions")
+data class StudySession(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val courseId: Int,               // Foreign key to courses
+    val duration: Int,               // Duration in minutes
+    val date: Date = Date()
+)
+```
+
+#### 4. **quotes**
+```kotlin
+@Entity(tableName = "quotes")
+data class Quote(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val text: String,
+    val author: String,
+    val fetchedAt: Long = System.currentTimeMillis()
+)
+```
+
+## 🌐 API Integration
+
+### Quotable API
+The app integrates with the [Quotable API](https://api.quotable.io/) for motivational quotes.
+
+**Endpoint**: `GET https://api.quotable.io/random`
+
+**Response Format**:
+```json
+{
+  "content": "The only way to do great work is to love what you do.",
+  "author": "Steve Jobs"
+}
+```
+
+**Implementation**:
+- Retrofit service interface
+- Repository pattern for data access
+- Local caching in Room database
+- Error handling with Result wrapper
+
+## 🧪 Testing
+
+### Test Coverage
+
+#### Unit Tests (10+ tests)
+Located in `app/src/test/java/`
+
+1. **ViewModel Tests**
+   - `TaskViewModelTest.kt`: Task state management
+   - `CourseViewModelTest.kt`: Course operations
+   - `StudySessionViewModelTest.kt`: Timer functionality
+
+2. **Repository Tests**
+   - `TaskRepositoryTest.kt`: Data access layer
+
+3. **Model Tests**
+   - `TaskTest.kt`: Entity validation
+   - `CourseTest.kt`: Course model
+   - `PriorityTest.kt`: Enum operations
+   - `StudySessionTest.kt`: Session model
+
+#### UI Tests (5+ tests)
+Located in `app/src/androidTest/java/`
+
+1. **Screen Tests**
+   - `DashboardScreenTest.kt`: Dashboard UI
+   - `NavigationTest.kt`: Navigation flows
+
+2. **Component Tests**
+   - `TaskCardTest.kt`: Task card rendering
+   - `CourseCardTest.kt`: Course card display
+
+### Running Tests
+
+```bash
+# Run all unit tests
+./gradlew test
+
+# Run all instrumented tests
+./gradlew connectedAndroidTest
+
+# Run specific test class
+./gradlew test --tests TaskViewModelTest
+
+# Generate test coverage report
+./gradlew jacocoTestReport
+```
+
+### Test Technologies
+- **JUnit 4**: Testing framework
+- **Mockito**: Mocking framework
+- **Kotlin Coroutines Test**: Coroutine testing utilities
+- **Compose UI Test**: Jetpack Compose testing
+
+## 🎨 Design System
+
+### Color Palette
+- **Primary**: Purple (#6200EE)
+- **Secondary**: Teal (#03DAC5)
+- **Surface**: White/Dark Gray
+- **Background**: Light Gray/Dark
+- **Error**: Red (#B00020)
+
+### Course Colors (10 options)
+```kotlin
+val courseColors = listOf(
+    Color(0xFF6200EE),  // Purple
+    Color(0xFF03DAC5),  // Teal
+    Color(0xFFFF6B6B),  // Red
+    Color(0xFF4ECDC4),  // Cyan
+    Color(0xFF45B7D1),  // Blue
+    Color(0xFFFFA07A),  // Orange
+    Color(0xFF98D8C8),  // Mint
+    Color(0xFFF7DC6F),  // Yellow
+    Color(0xFFBB8FCE),  // Lavender
+    Color(0xFF85C1E2)   // Light Blue
+)
+```
+
+### Typography
+- **Display Large**: 60sp, Bold
+- **Title Large**: 22sp, Bold
+- **Title Medium**: 16sp, Medium
+- **Body Large**: 16sp, Normal
+- **Body Small**: 12sp, Normal
+- **Label Small**: 11sp, Medium
+
+## 📦 Dependencies
+
+### Core
+```gradle
+// Jetpack Compose
+androidx.compose:compose-bom:2024.01.00
+androidx.compose.material3:material3
+androidx.compose.material:material-icons-extended
+
+// Navigation
+androidx.navigation:navigation-compose:2.7.6
+
+// ViewModel
+androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0
+```
+
+### Data & Network
+```gradle
+// Room
+androidx.room:room-runtime:2.6.1
+androidx.room:room-ktx:2.6.1
+
+// Retrofit
+com.squareup.retrofit2:retrofit:2.9.0
+com.squareup.retrofit2:converter-gson:2.9.0
+com.squareup.okhttp3:logging-interceptor:4.12.0
+```
+
+### Dependency Injection
+```gradle
+// Hilt
+com.google.dagger:hilt-android:2.48
+androidx.hilt:hilt-navigation-compose:1.1.0
+```
+
+### Testing
+```gradle
+// Unit Testing
+junit:junit:4.13.2
+org.mockito:mockito-core:5.7.0
+org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3
+
+// UI Testing
+androidx.compose.ui:ui-test-junit4
+androidx.test.espresso:espresso-core:3.5.1
+```
+
+## 🚀 Key Features Implementation
+
+### 1. Reactive UI with StateFlow
+```kotlin
+class TaskViewModel @Inject constructor(
+    private val repository: TaskRepository
+) : ViewModel() {
+    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
+    val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
+    
+    init {
+        viewModelScope.launch {
+            repository.getAllTasks().collect { taskList ->
+                _tasks.value = taskList
+            }
+        }
+    }
+}
+```
+
+### 2. Dependency Injection with Hilt
+```kotlin
+@HiltViewModel
+class TaskViewModel @Inject constructor(
+    private val repository: TaskRepository
+) : ViewModel()
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity()
+```
+
+### 3. Room Database with Flow
+```kotlin
+@Dao
+interface TaskDao {
+    @Query("SELECT * FROM tasks ORDER BY dueDate ASC")
+    fun getAllTasks(): Flow<List<Task>>
+    
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTask(task: Task)
+}
+```
+
+### 4. Retrofit API Integration
+```kotlin
+interface QuoteApiService {
+    @GET("random")
+    suspend fun getRandomQuote(): QuoteResponse
+}
+```
+
+## 🎯 Assignment Requirements Checklist
+
+- ✅ **Jetpack Compose**: Complete UI implementation
+- ✅ **Material Design 3**: Full theming and components
+- ✅ **MVVM Architecture**: Clean separation of concerns
+- ✅ **Dependency Injection**: Hilt throughout the app
+- ✅ **Room Database**: 4 tables with relationships
+- ✅ **Network Integration**: Retrofit + API calls
+- ✅ **Navigation**: Bottom nav + screen routing
+- ✅ **Testing**: 10+ unit tests, 5+ UI tests
+- ✅ **GitHub**: Version control ready
+
+## 📱 Screenshots
+
+[Add your app screenshots here]
+
+### Dashboard
+- Quote display
+- Study statistics
+- Upcoming tasks
+
+### Tasks Screen
+- Task list with filters
+- Add task dialog
+- Priority indicators
+
+### Courses Screen
+- Course cards with colors
+- Add course functionality
+
+### Timer Screen
+- Pomodoro countdown
+- Course selection
+- Control buttons
+
+## 🔮 Future Enhancements
+
+### Phase 1 (Planned)
+- [ ] Push notifications for task reminders
+- [ ] Calendar view for deadlines
+- [ ] Grade tracking and GPA calculator
+- [ ] Task filtering and sorting options
+
+### Phase 2 (Consideration)
+- [ ] Widget support for home screen
+- [ ] Data export/import (CSV, JSON)
+- [ ] Dark mode enhancements
+- [ ] Study analytics with charts
+- [ ] Cloud sync with Firebase
+- [ ] Collaborative study groups
+
+### Phase 3 (Long-term)
+- [ ] Voice commands for task creation
+- [ ] AI-powered study recommendations
+- [ ] Integration with calendar apps
+- [ ] Wear OS support
+
+## 🐛 Known Issues
+
+None currently reported. Please open an issue on GitHub if you encounter any problems.
+
+## 🤝 Contributing
+
+This is an academic project for CP3406 at James Cook University. Contributions are not currently accepted, but feedback is welcome!
+
+## 📄 License
+
+This project is created for educational purposes as part of CP3406 Mobile Computing course at James Cook University.
+
+**Academic Integrity**: This code is provided as a learning resource. Students should use it as reference while developing their own implementations.
+
+## 👤 Author
+
+**Farees Hussain**
+- University: James Cook University
+- Course: CP3406 - Mobile Computing
+- Semester: 2024
+
+## 🙏 Acknowledgments
+
+- **JCU CP3406**: Mobile Computing course structure and requirements
+- **Android Developers**: Comprehensive documentation and guides
+- **Material Design**: Design system and components
+- **Quotable API**: Free quote API service
+- **Jetpack Compose**: Modern Android UI toolkit
+- **Stack Overflow Community**: Problem-solving assistance
+
+## 📚 Resources & References
+
+### Official Documentation
+- [Android Developers](https://developer.android.com/)
+- [Jetpack Compose](https://developer.android.com/jetpack/compose)
+- [Material Design 3](https://m3.material.io/)
+- [Room Database](https://developer.android.com/training/data-storage/room)
+- [Hilt Dependency Injection](https://developer.android.com/training/dependency-injection/hilt-android)
+
+### Learning Resources
+- [Kotlin Coroutines Guide](https://kotlinlang.org/docs/coroutines-guide.html)
+- [ViewModel Overview](https://developer.android.com/topic/libraries/architecture/viewmodel)
+- [Navigation with Compose](https://developer.android.com/jetpack/compose/navigation)
+
+---
+
+**Built with ❤️ using Kotlin and Jetpack Compose**
+
